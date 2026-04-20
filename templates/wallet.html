@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wallet | Q-Chain</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@500;700;900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-main: #070d19;
+            --bg-card: #0b1426;
+            --bg-panel: #0d182e;
+            --cyan: #00e5ff;
+            --purple: #a259ff;
+            --text-main: #ffffff;
+            --text-muted: #8892b0;
+            --border-color: #142847;
+            --success: #27c93f;
+            --danger: #ff5f56;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-main);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex; align-items: center; gap: 12px;
+            padding: 0 25px; margin-bottom: 30px;
+        }
+
+        .brand-icon {
+            width: 40px; height: 40px;
+            background: rgba(0, 229, 255, 0.05);
+            border: 1px solid var(--cyan); border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--cyan); font-size: 1.2rem;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+        }
+
+        .brand-text h2 { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: var(--cyan); margin: 0; }
+        .brand-text p { font-size: 0.65rem; color: var(--text-muted); margin: 0; letter-spacing: 1px; }
+
+        .operator-card {
+            margin: 0 20px 30px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color); border-left: 3px solid var(--cyan);
+            padding: 15px; border-radius: 4px;
+        }
+
+        .op-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; display: block; }
+        .op-name { font-family: 'Orbitron', sans-serif; color: var(--cyan); font-size: 0.95rem; margin-bottom: 12px; font-weight: 700; }
+        .op-balance { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 10px; }
+        .op-balance-val { color: var(--purple); font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.85rem; }
+
+        .nav-menu { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 15px;
+            padding: 12px 25px; color: var(--text-muted);
+            text-decoration: none; font-size: 0.9rem; font-weight: 500;
+            transition: 0.3s; border-left: 3px solid transparent;
+        }
+        .nav-item:hover { background: rgba(255, 255, 255, 0.02); color: var(--text-main); }
+        .nav-item.active { background: linear-gradient(90deg, rgba(0, 229, 255, 0.1) 0%, transparent 100%); color: var(--cyan); border-left-color: var(--cyan); }
+        .nav-item i { width: 20px; text-align: center; font-size: 1.1rem; }
+
+        .sidebar-footer { padding: 20px; border-top: 1px solid var(--border-color); }
+        .btn-disconnect {
+            width: 100%; background: transparent; border: 1px solid rgba(255, 95, 86, 0.3);
+            color: var(--danger); padding: 12px; border-radius: 4px;
+            font-family: 'Orbitron', sans-serif; font-size: 0.8rem; font-weight: 700;
+            letter-spacing: 1px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none;
+        }
+        .btn-disconnect:hover { background: rgba(255, 95, 86, 0.1); border-color: var(--danger); }
+        
+        .node-status { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding: 0 5px; }
+        .node-status span { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+        .status-indicator { display: flex; align-items: center; gap: 6px; color: var(--success); font-size: 0.7rem; font-weight: 700; }
+        .status-dot { width: 6px; height: 6px; background-color: var(--success); border-radius: 50%; box-shadow: 0 0 8px var(--success); }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            background-image: radial-gradient(circle at top right, rgba(0, 229, 255, 0.02) 0%, transparent 50%);
+            padding: 30px 40px;
+            overflow-y: auto;
+        }
+
+        .main-content::-webkit-scrollbar { width: 8px; }
+        .main-content::-webkit-scrollbar-thumb { background: #142847; border-radius: 4px; }
+
+        .top-bar { margin-bottom: 30px; font-size: 0.9rem; color: var(--cyan); font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+
+        .page-title h1 { font-family: 'Orbitron', sans-serif; font-size: 2.2rem; margin-bottom: 5px; letter-spacing: 2px; text-transform: uppercase; }
+        .page-title h1 .cyan-text { color: var(--cyan); text-shadow: -2px 0 #ff003c, 2px 0 #00e5ff; }
+        .page-title p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 40px; }
+
+        /* --- WALLET GRID --- */
+        .wallet-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+
+        /* LEFT COLUMN */
+        .balance-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--cyan);
+            padding: 30px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+
+        .bc-header { display: flex; align-items: center; gap: 10px; color: var(--cyan); font-family: 'Orbitron', sans-serif; font-size: 1.1rem; margin-bottom: 25px; }
+        .bc-amount { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: baseline; gap: 10px; }
+        .bc-amount span { font-size: 1.2rem; color: var(--text-muted); }
+        .bc-node { font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 15px; margin-top: 10px; }
+
+        .quantum-graphic {
+            width: 100%;
+            height: 250px;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, rgba(0, 229, 255, 0.1) 0%, transparent 70%);
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            opacity: 0.8;
+        }
+
+        .q-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+        }
+        .q-ring-1 { width: 180px; height: 180px; border-style: dashed; animation: spin 20s linear infinite; }
+        .q-ring-2 { width: 140px; height: 140px; border: 2px solid rgba(0, 229, 255, 0.1); animation: spin 15s linear infinite reverse; }
+        .q-ring-3 { width: 100px; height: 100px; border: 1px solid rgba(0, 229, 255, 0.5); box-shadow: 0 0 20px rgba(0,229,255,0.2); }
+        
+        .q-line {
+            position: absolute; width: 100%; height: 1px; background: rgba(0, 229, 255, 0.2);
+            transform-origin: center;
+        }
+        
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* RIGHT COLUMN */
+        .key-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--purple);
+            padding: 25px 30px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+        }
+
+        .kc-header { display: flex; align-items: center; gap: 10px; color: var(--purple); font-family: 'Orbitron', sans-serif; font-size: 1.1rem; margin-bottom: 5px; }
+        .kc-sub { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px; }
+
+        .key-box-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .key-label { font-size: 0.75rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 1px; font-family: 'Orbitron', sans-serif; }
+        .btn-copy { background: none; border: none; color: var(--cyan); cursor: pointer; transition: 0.3s; }
+        .btn-copy:hover { color: #fff; }
+
+        .key-area {
+            background: #050a14;
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            word-break: break-all;
+            line-height: 1.5;
+            max-height: 100px; /* Reduced height so it fits cleaner */
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .key-area::-webkit-scrollbar { width: 6px; }
+        .key-area::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.3); border-radius: 4px; }
+
+        .security-notice {
+            background: rgba(162, 89, 255, 0.05);
+            border: 1px solid rgba(162, 89, 255, 0.2);
+            padding: 12px 20px;
+            border-radius: 4px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .security-notice i { color: var(--purple); }
+        .security-notice p { color: var(--text-muted); font-size: 0.8rem; line-height: 1.4; margin: 0; }
+
+        /* ACTIVITY SECTION */
+        .activity-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--cyan);
+            padding: 25px 30px;
+            border-radius: 4px;
+        }
+
+        .ac-header { display: flex; align-items: center; gap: 10px; color: var(--cyan); font-family: 'Orbitron', sans-serif; font-size: 1.1rem; margin-bottom: 20px; }
+
+        .activity-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 280px; /* Locked height so it becomes scrollable */
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .activity-list::-webkit-scrollbar { width: 6px; }
+        .activity-list::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.3); border-radius: 4px; }
+
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .activity-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+        .act-left { display: flex; gap: 15px; align-items: center; }
+        .act-icon { width: 8px; height: 8px; border-radius: 50%; }
+        .act-icon.received { background: var(--success); box-shadow: 0 0 8px var(--success); }
+        .act-icon.sent { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+        .act-icon.pending { background: #ffbd2e; box-shadow: 0 0 8px #ffbd2e; }
+
+        .act-details h4 { font-size: 0.95rem; font-weight: 500; margin-bottom: 4px; color: var(--text-main); }
+        .act-details p { font-size: 0.75rem; color: var(--text-muted); }
+
+        .act-amount { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.95rem; }
+        .act-amount.positive { color: var(--success); }
+        .act-amount.negative { color: var(--text-main); }
+        .act-amount.pending-amt { color: #ffbd2e; }
+
+        .empty-state { text-align: center; color: var(--text-muted); font-size: 0.9rem; padding: 20px 0; font-style: italic; }
+
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="brand-text">
+                <h2>Q-CHAIN</h2>
+                <p>DILITHIUM SECURED</p>
+            </div>
+        </div>
+
+        <div class="operator-card">
+            <span class="op-label">OPERATOR</span>
+            <div class="op-name">@{{ username }}</div>
+            <div class="op-balance">
+                <span class="op-label" style="margin:0;">BALANCE</span>
+                <span class="op-balance-val"><i class="fas fa-link" style="font-size:0.7rem; margin-right:3px;"></i> {{ balance }} QDLT</span>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="/dashboard" class="nav-item">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </a>
+            <a href="/wallet" class="nav-item active">
+                <i class="fas fa-wallet"></i> My Wallet
+            </a>
+            <a href="/create_transaction" class="nav-item">
+                <i class="fas fa-paper-plane"></i> Send QDLT
+            </a>
+            <a href="/view_chain" class="nav-item">
+                <i class="fas fa-database"></i> Blockchain
+            </a>
+            <a href="/mine" class="nav-item">
+                <i class="fas fa-hammer"></i> Mining Pool
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="/logout" class="btn-disconnect">
+                <i class="fas fa-sign-out-alt"></i> DISCONNECT
+            </a>
+            <div class="node-status">
+                <span>NODE</span>
+                <div class="status-indicator">
+                    <div class="status-dot"></div> ONLINE
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar">My Wallet</div>
+        
+        <div class="page-title">
+            <h1>IDENTITY <span class="cyan-text">MATRIX</span></h1>
+            <p>Your post-quantum cryptographic credentials and activity.</p>
+        </div>
+
+        <div class="wallet-grid">
+            
+            <div class="column-left">
+                <div class="balance-card">
+                    <div class="bc-header"><i class="fas fa-link"></i> Total Balance</div>
+                    <div class="bc-amount">{{ balance }} <span>QDLT</span></div>
+                    <div class="bc-node">Node: @{{ username }}</div>
+                </div>
+
+                <div class="quantum-graphic">
+                    <div class="q-ring q-ring-1"></div>
+                    <div class="q-ring q-ring-2"></div>
+                    <div class="q-ring q-ring-3"></div>
+                    <div class="q-line" style="transform: rotate(0deg);"></div>
+                    <div class="q-line" style="transform: rotate(45deg);"></div>
+                    <div class="q-line" style="transform: rotate(90deg);"></div>
+                    <div class="q-line" style="transform: rotate(135deg);"></div>
+                </div>
+            </div>
+
+            <div class="column-right">
+                
+                <div class="key-card">
+                    <div class="kc-header"><i class="fas fa-key"></i> Public Identifier (Address)</div>
+                    <div class="kc-sub">Share this to receive funds on the quantum ledger.</div>
+
+                    <div class="key-box-header">
+                        <span class="key-label">DILITHIUM PUBLIC KEY</span>
+                        <button class="btn-copy" onclick="copyKey()" title="Copy to clipboard"><i class="far fa-copy"></i></button>
+                    </div>
+                    
+                    <div class="key-area" id="pubKeyBox">{{ public_key }}</div>
+
+                    <div class="security-notice">
+                        <i class="fas fa-shield-alt"></i>
+                        <p>Private keys are held securely on the node and never transmitted.</p>
+                    </div>
+                </div>
+
+                <div class="activity-card">
+                    <div class="ac-header"><i class="fas fa-history"></i> Recent Activity</div>
+                    
+                    {% if history|length > 0 %}
+                    <ul class="activity-list">
+                        {% for item in history %}
+                        <li class="activity-item">
+                            <div class="act-left">
+                                {% if item.block_index == 'Mempool' %}
+                                    <div class="act-icon pending"></div>
+                                {% elif item.is_receiver %}
+                                    <div class="act-icon received"></div>
+                                {% else %}
+                                    <div class="act-icon sent"></div>
+                                {% endif %}
+                                
+                                <div class="act-details">
+                                    <h4>{{ item.type }} <span style="color:#a259ff">@{{ item.other_party }}</span></h4>
+                                    <p>Block {% if item.block_index == 'Mempool' %}[PENDING]{% else %}#{{ item.block_index }}{% endif %} • {{ item.timestamp }}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="act-amount {% if item.block_index == 'Mempool' %}pending-amt{% elif item.is_receiver %}positive{% else %}negative{% endif %}">
+                                {% if item.is_receiver %}+{% else %}-{% endif %}{{ item.amount }} QDLT
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                        <div class="empty-state">No transaction activity recorded yet.</div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function copyKey() {
+            const keyText = document.getElementById("pubKeyBox").innerText;
+            navigator.clipboard.writeText(keyText).then(() => {
+                const copyBtn = document.querySelector('.btn-copy');
+                copyBtn.innerHTML = '<i class="fas fa-check" style="color:#27c93f;"></i>';
+                setTimeout(() => {
+                    copyBtn.innerHTML = '<i class="far fa-copy"></i>';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+
+</html>

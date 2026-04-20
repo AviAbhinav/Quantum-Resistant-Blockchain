@@ -1,0 +1,67 @@
+body {
+    margin: 0;
+    font-family: 'Segoe UI';
+    background: linear-gradient(135deg, #020617, #0f172a);
+    color: white;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 50px;
+    background: rgba(255,255,255,0.05);
+}
+
+/* MAIN */
+.container {
+    display: flex;
+    justify-content: center;
+    padding: 80px;
+}
+
+/* CARD */
+.card {
+    width: 400px;
+    background: rgba(255,255,255,0.05);
+    padding: 30px;
+    border-radius: 15px;
+}
+
+/* FORM */
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    margin-top: 15px;
+}
+
+input {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    margin-top: 5px;
+}
+
+/* BUTTON */
+button {
+    margin-top: 20px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #00d4ff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* EXTRA TEXT */
+.extra {
+    margin-top: 15px;
+    font-size: 0.9rem;
+}
+
+.extra a {
+    color: #00d4ff;
+}

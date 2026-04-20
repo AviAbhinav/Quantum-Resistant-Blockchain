@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Block Audit | QuantumShield</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="dashboard-body">
+    <nav class="navbar dash-nav">
+        <div class="logo"><i class="fas fa-shield-virus"></i> QuantumShield</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="glass-card audit-card">
+            <div class="audit-header">
+                <i class="fas fa-cube"></i>
+                <h2>Block #{{ block.index }} Cryptographic Audit</h2>
+            </div>
+
+            <div class="audit-body">
+                <div class="audit-section">
+                    <label><i class="fas fa-clock"></i> Mined At</label>
+                    <p>{{ block.timestamp }}</p>
+                </div>
+
+                <div class="audit-grid">
+                    <div class="audit-item">
+                        <label>Sender</label>
+                        <p>{{ block.sender }}</p>
+                    </div>
+                    <div class="audit-item">
+                        <label>Receiver</label>
+                        <p>{{ block.receiver }}</p>
+                    </div>
+                </div>
+
+                <div class="hash-section">
+                    <label>Dilithium Digital Signature (Current Hash)</label>
+                    <div class="hash-display">{{ block.hash }}</div>
+                </div>
+
+                <div class="hash-section">
+                    <label>Lattice Link (Previous Hash)</label>
+                    <div class="hash-display secondary">{{ block.prev_hash }}</div>
+                </div>
+
+                <div class="verification-seal">
+                    <i class="fas fa-certificate"></i>
+                    <span>Quantum Integrity Verified</span>
+                </div>
+            </div>
+
+            <div class="digital-stamp">
+                <div class="stamp-content">
+                    <i class="fas fa-shield-alt"></i>
+                    <div class="stamp-text">
+                        <span class="stamp-id">VERIFIED BY QUANTUMSHIELD</span>
+                        <span class="stamp-date">{{ block.timestamp }}</span>
+                    </div>
+                </div>
+                <div class="qr-placeholder">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+            </div>
+
+            <div class="audit-footer">
+                <button onclick="window.print()" class="btn-audit-print">
+                    <i class="fas fa-print"></i> Print Audit Report
+                </button>
+                <a href="/dashboard" class="btn-audit-back">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
