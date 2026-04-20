@@ -33,18 +33,6 @@ A **post-quantum secure blockchain system** built using Python, implementing:
 
 ---
 
-## 🏗️ Project Structure
-
-```
-├── app.py              # Flask web application
-├── blockchain.py       # Core blockchain logic
-├── crypto_utils.py     # Cryptographic functions
-├── users.db            # SQLite database (auto-created)
-├── chain.json          # Blockchain storage (auto-created)
-├── templates/          # HTML frontend
-```
-
----
 
 ## ⚙️ Installation
 
@@ -56,7 +44,7 @@ cd quantum-blockchain
 
 ### 2️⃣ Install Requirements
 ```bash
-pip install -r requirements.txt
+pip install flask flask-cors bcrypt pycryptodome dilithium-py
 ```
 
 ### 3️⃣ Run Application
@@ -74,11 +62,7 @@ http://127.0.0.1:5000/
 ## 📦 Requirements
 
 ```
-flask
-flask-cors
-bcrypt
-pycryptodome
-dilithium-py
+
 ```
 
 ---
